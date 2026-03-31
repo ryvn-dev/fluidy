@@ -2,12 +2,26 @@
 
 import { useState } from 'react'
 import { useEditorStore, CSGOperation } from '@/store/editorStore'
+import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
-const OPERATIONS: { op: CSGOperation; label: string; desc: string; icon: string }[] = [
-  { op: 'union', label: 'Union', desc: 'Merge two objects', icon: '∪' },
-  { op: 'subtract', label: 'Subtract', desc: 'Cut B from A', icon: '∖' },
-  { op: 'intersect', label: 'Intersect', desc: 'Keep overlapping volume', icon: '∩' },
+const OPERATIONS: { op: CSGOperation; label: string; icon: string }[] = [
+  { op: 'union',     label: 'Union',     icon: '∪' },
+  { op: 'subtract',  label: 'Subtract',  icon: '∖' },
+  { op: 'intersect', label: 'Intersect', icon: '∩' },
 ]
+
+const OP_DESC: Record<CSGOperation, string> = {
+  union:     'Merge two objects',
+  subtract:  'Cut B from A',
+  intersect: 'Keep overlapping volume',
+}
 
 interface CSGPanelProps {
   onApply: (targetId: string, toolId: string, op: CSGOperation) => void
@@ -20,22 +34,22 @@ export default function CSGPanel({ onApply }: CSGPanelProps) {
 
   const meshObjects = objects.filter((o) => o.visible)
   const targetObj = objects.find((o) => o.id === selectedId)
-  const toolObj = objects.find((o) => o.id === toolId)
-
   const canApply = selectedId && toolId && selectedId !== toolId
 
   return (
-    <div className="flex flex-col gap-3 p-3 bg-[#12122a] border-t border-[#2a2a4a]">
+    <div className="flex flex-col gap-3 p-3 bg-[var(--color-surface)]">
       <div className="flex items-center gap-2">
-        <span className="text-[10px] uppercase tracking-widest text-gray-500">CSG Operations</span>
-        <span className="text-[10px] text-gray-600">Boolean mesh ops</span>
+        <span className="panel-header">CSG Operations</span>
+        <span className="text-xs text-[var(--color-text-dim)]">Boolean mesh ops</span>
       </div>
 
-      {/* Object A (selected) */}
+      {/* Object A */}
       <div className="flex flex-col gap-1">
-        <span className="text-[10px] text-gray-500">Object A (target)</span>
-        <div className={`px-2 py-1.5 rounded text-xs font-mono border ${
-          targetObj ? 'text-indigo-300 border-indigo-500/40 bg-indigo-900/10' : 'text-gray-600 border-[#2a2a4a]'
+        <span className="panel-label">Object A (target)</span>
+        <div className={`px-2 py-1.5 rounded text-xs font-medium border ${
+          targetObj
+            ? 'text-indigo-300 border-indigo-500/40 bg-indigo-900/10'
+            : 'text-[var(--color-text-dim)] border-[var(--color-border)]'
         }`}>
           {targetObj ? targetObj.name : 'Select an object in the viewport'}
         </div>
@@ -44,52 +58,56 @@ export default function CSGPanel({ onApply }: CSGPanelProps) {
       {/* Operation */}
       <div className="flex gap-1">
         {OPERATIONS.map(({ op, label, icon }) => (
-          <button
+          <Button
             key={op}
-            title={op}
+            variant={operation === op ? 'default' : 'ghost'}
+            size="sm"
             onClick={() => setOperation(op)}
-            className={`flex-1 py-1.5 rounded text-xs font-mono transition-colors ${
+            className={`flex-1 flex-col h-auto py-2 gap-0.5 text-xs font-medium ${
               operation === op
-                ? 'bg-indigo-600 text-white'
-                : 'bg-[#1e1e3a] text-gray-400 hover:text-gray-200 hover:bg-[#2a2a4a]'
+                ? 'bg-indigo-600 hover:bg-indigo-500 text-white'
+                : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-3)]'
             }`}
           >
-            <span className="block text-base leading-none">{icon}</span>
-            <span className="text-[9px]">{label}</span>
-          </button>
+            <span className="text-base leading-none">{icon}</span>
+            <span className="text-[11px]">{label}</span>
+          </Button>
         ))}
       </div>
 
-      {/* Object B (tool) */}
+      {/* Object B */}
       <div className="flex flex-col gap-1">
-        <span className="text-[10px] text-gray-500">Object B (tool)</span>
-        <select
-          value={toolId}
-          onChange={(e) => setToolId(e.target.value)}
-          className="bg-[#1e1e3a] border border-[#3a3a5a] text-gray-300 text-xs rounded px-2 py-1.5 outline-none focus:border-indigo-500"
-        >
-          <option value="">— choose tool object —</option>
-          {meshObjects
-            .filter((o) => o.id !== selectedId)
-            .map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.name}
-              </option>
-            ))}
-        </select>
+        <span className="panel-label">Object B (tool)</span>
+        <Select value={toolId} onValueChange={setToolId}>
+          <SelectTrigger className="h-8 text-xs bg-[var(--color-surface-3)] border-[var(--color-border-2)] text-[var(--color-text)] focus:ring-[var(--color-accent)]">
+            <SelectValue placeholder="— choose tool object —" />
+          </SelectTrigger>
+          <SelectContent className="bg-[var(--color-surface-2)] border-[var(--color-border)] text-[var(--color-text)]">
+            {meshObjects
+              .filter((o) => o.id !== selectedId)
+              .map((o) => (
+                <SelectItem
+                  key={o.id}
+                  value={o.id}
+                  className="text-xs focus:bg-[var(--color-surface-3)] focus:text-[var(--color-text)]"
+                >
+                  {o.name}
+                </SelectItem>
+              ))}
+          </SelectContent>
+        </Select>
       </div>
 
-      <button
+      <Button
         disabled={!canApply}
         onClick={() => canApply && onApply(selectedId!, toolId, operation)}
-        className="py-2 rounded text-xs font-medium transition-colors disabled:opacity-30 disabled:cursor-not-allowed bg-indigo-600 hover:bg-indigo-500 text-white"
+        className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium py-2"
       >
         Apply {OPERATIONS.find((o) => o.op === operation)?.label}
-      </button>
+      </Button>
 
-      <p className="text-[10px] text-gray-600 leading-relaxed">
-        {OPERATIONS.find((o) => o.op === operation)?.desc}.
-        The result replaces Object A; Object B is removed.
+      <p className="text-xs text-[var(--color-text-dim)] leading-relaxed">
+        {OP_DESC[operation]}. The result replaces Object A; Object B is removed.
       </p>
     </div>
   )

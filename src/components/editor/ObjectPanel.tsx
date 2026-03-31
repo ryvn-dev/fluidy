@@ -2,10 +2,18 @@
 
 import { useState, useRef } from 'react'
 import { useEditorStore } from '@/store/editorStore'
+import Icon, { IconName } from './Icon'
+import { Button } from '@/components/ui/button'
+import { ScrollArea } from '@/components/ui/scroll-area'
 
-const TYPE_ICONS: Record<string, string> = {
-  box: '⬜', sphere: '⚪', cylinder: '🔵',
-  cone: '🔺', torus: '⭕', plane: '▭', imported: '📦',
+const TYPE_ICON_NAMES: Record<string, IconName> = {
+  box:      'Box',
+  sphere:   'Sphere',
+  cylinder: 'Cylinder',
+  cone:     'Cone',
+  torus:    'Torus',
+  plane:    'Plane',
+  imported: 'Mesh',
 }
 
 export default function ObjectPanel() {
@@ -27,14 +35,14 @@ export default function ObjectPanel() {
   }
 
   return (
-    <div className="flex flex-col h-full bg-[#12122a] border-r border-[#2a2a4a]">
-      <div className="px-3 py-2 border-b border-[#2a2a4a]">
-        <span className="text-[10px] uppercase tracking-widest text-gray-500">Scene ({objects.length})</span>
+    <div className="flex flex-col h-full bg-[var(--color-surface)] border-r border-[var(--color-border)]">
+      <div className="px-3 py-2.5 border-b border-[var(--color-border)] shrink-0">
+        <span className="panel-header">Scene ({objects.length})</span>
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <ScrollArea className="flex-1">
         {objects.length === 0 && (
-          <p className="text-center text-gray-600 text-xs mt-8 px-4">
+          <p className="text-center text-[var(--color-text-dim)] text-xs mt-8 px-4 leading-relaxed">
             No objects yet.<br />Use the toolbar to add primitives.
           </p>
         )}
@@ -44,12 +52,16 @@ export default function ObjectPanel() {
             onClick={() => selectObject(obj.id)}
             className={`flex items-center gap-2 px-3 py-2 cursor-pointer group transition-colors ${
               selectedId === obj.id
-                ? 'bg-indigo-600/25 border-l-2 border-indigo-400'
-                : 'hover:bg-[#1e1e3a] border-l-2 border-transparent'
+                ? 'bg-indigo-600/20 border-l-2 border-indigo-400'
+                : 'hover:bg-[var(--color-surface-3)] border-l-2 border-transparent'
             }`}
           >
             {/* Type icon */}
-            <span className="text-sm shrink-0 opacity-70">{TYPE_ICONS[obj.type] ?? '📦'}</span>
+            <Icon
+              name={TYPE_ICON_NAMES[obj.type] ?? 'Mesh'}
+              size={14}
+              className="shrink-0 text-[var(--color-text-dim)]"
+            />
 
             {/* Name / rename input */}
             <div className="flex-1 min-w-0">
@@ -64,11 +76,11 @@ export default function ObjectPanel() {
                     if (e.key === 'Escape') setEditingId(null)
                   }}
                   onClick={(e) => e.stopPropagation()}
-                  className="w-full bg-[#0a0a20] border border-indigo-500 text-white text-xs rounded px-1 py-0.5 outline-none"
+                  className="w-full bg-[var(--color-bg)] border border-indigo-500 text-[var(--color-text)] text-xs rounded px-1.5 py-0.5 outline-none"
                 />
               ) : (
                 <span
-                  className="text-xs text-gray-300 truncate block"
+                  className="text-sm text-[var(--color-text)] truncate block"
                   onDoubleClick={(e) => { e.stopPropagation(); startRename(obj.id, obj.name) }}
                 >
                   {obj.name}
@@ -76,36 +88,39 @@ export default function ObjectPanel() {
               )}
             </div>
 
-            {/* Actions (visible on hover or selected) */}
-            <div className={`flex items-center gap-1 shrink-0 ${selectedId === obj.id ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
-              {/* Visibility toggle */}
-              <button
+            {/* Actions */}
+            <div className={`flex items-center gap-0.5 shrink-0 ${selectedId === obj.id ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+              <Button
+                variant="ghost"
+                size="icon"
                 title={obj.visible ? 'Hide' : 'Show'}
                 onClick={(e) => { e.stopPropagation(); toggleVisible(obj.id) }}
-                className="p-1 text-gray-500 hover:text-gray-200 text-xs rounded hover:bg-[#2a2a4a] transition-colors"
+                className="h-6 w-6 text-[var(--color-text-dim)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-3)]"
               >
-                {obj.visible ? '👁' : '🚫'}
-              </button>
-              {/* Duplicate */}
-              <button
+                <Icon name={obj.visible ? 'Eye' : 'EyeOff'} size={13} />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
                 title="Duplicate (Ctrl+D)"
                 onClick={(e) => { e.stopPropagation(); duplicateObject(obj.id) }}
-                className="p-1 text-gray-500 hover:text-gray-200 text-xs rounded hover:bg-[#2a2a4a] transition-colors"
+                className="h-6 w-6 text-[var(--color-text-dim)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-3)]"
               >
-                ⧉
-              </button>
-              {/* Delete */}
-              <button
+                <Icon name="Copy" size={13} />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
                 title="Delete (Del)"
                 onClick={(e) => { e.stopPropagation(); removeObject(obj.id) }}
-                className="p-1 text-red-500 hover:text-red-300 text-xs rounded hover:bg-red-900/30 transition-colors"
+                className="h-6 w-6 text-red-500 hover:text-red-300 hover:bg-[var(--color-danger-muted)]"
               >
-                ✕
-              </button>
+                <Icon name="Trash" size={13} />
+              </Button>
             </div>
           </div>
         ))}
-      </div>
+      </ScrollArea>
     </div>
   )
 }

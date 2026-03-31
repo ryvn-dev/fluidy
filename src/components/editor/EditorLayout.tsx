@@ -148,7 +148,7 @@ export default function EditorLayout() {
       {/* Main layout: Left panel | Viewport | Right panel */}
       <div className="flex flex-1 min-h-0">
         {/* Left: Scene tree */}
-        <div className="w-52 shrink-0 overflow-hidden">
+        <div className="w-56 shrink-0 overflow-hidden">
           <ObjectPanel />
         </div>
 
@@ -158,18 +158,18 @@ export default function EditorLayout() {
         </div>
 
         {/* Right: Properties + CSG */}
-        <div className="w-60 shrink-0 overflow-hidden">
+        <div className="w-[272px] shrink-0 overflow-hidden">
           <RightPanel onCSGApply={handleCSGApply} />
         </div>
       </div>
 
       {/* Status bar */}
-      <div className="flex items-center gap-4 px-3 h-6 bg-[#0a0a1a] border-t border-[#2a2a4a] text-[10px] text-gray-600 shrink-0">
+      <div className="flex items-center gap-4 px-3 h-7 bg-[var(--color-bg)] border-t border-[var(--color-border)] text-xs text-[var(--color-text-dim)] shrink-0">
         <span>{objects.length} object{objects.length !== 1 ? 's' : ''}</span>
         <span>·</span>
         <span>
           {selectedId
-            ? `Selected: ${objects.find((o) => o.id === selectedId)?.name ?? 'unknown'}`
+            ? <>Selected: <span className="text-[var(--color-text-muted)]">{objects.find((o) => o.id === selectedId)?.name ?? 'unknown'}</span></>
             : 'Click an object to select'}
         </span>
         <span className="ml-auto">fluidy v0.1.0 · Phase 1 MVP</span>

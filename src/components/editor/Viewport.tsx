@@ -3,6 +3,7 @@
 import { useCallback, useEffect } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, Grid, GizmoHelper, GizmoViewport, Environment, Stats } from '@react-three/drei'
+import * as THREE from 'three'
 import { useEditorStore } from '@/store/editorStore'
 import SceneObject from './SceneObject'
 
@@ -51,7 +52,7 @@ export default function Viewport() {
   return (
     <div className="relative w-full h-full bg-[#1a1a2e]">
       <Canvas
-        shadows
+        shadows={{ type: THREE.PCFShadowMap }}
         camera={{ position: [4, 4, 6], fov: 50 }}
         onPointerMissed={() => selectObject(null)}
         gl={{ antialias: true, alpha: false }}
@@ -107,13 +108,14 @@ export default function Viewport() {
         {(['translate', 'rotate', 'scale'] as const).map((mode) => (
           <span
             key={mode}
-            className={`px-2 py-0.5 rounded text-xs font-mono uppercase ${
+            className={`px-2 py-0.5 rounded text-[11px] font-mono uppercase tracking-wide ${
               transformMode === mode
-                ? 'bg-indigo-500 text-white'
-                : 'bg-black/40 text-gray-400'
+                ? 'bg-indigo-500/90 text-white shadow-sm'
+                : 'bg-[#12122a]/80 text-[#8888aa] border border-[#2a2a4a]'
             }`}
           >
-            {mode === 'translate' ? 'G' : mode === 'rotate' ? 'R' : 'S'} {mode}
+            <span className="opacity-60 mr-0.5">{mode === 'translate' ? 'G' : mode === 'rotate' ? 'R' : 'S'}</span>
+            {mode}
           </span>
         ))}
       </div>
